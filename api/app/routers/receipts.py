@@ -1529,11 +1529,16 @@ async def reparse_receipt(
     settings = get_settings()
     supabase = get_supabase()
 
-    # Check if API key is configured
+    # Check if API key and model are configured
     if not settings.anthropic_claude_api_key:
         raise HTTPException(
             status_code=500,
             detail="Claude API Key nicht konfiguriert"
+        )
+    if not settings.anthropic_claude_model:
+        raise HTTPException(
+            status_code=500,
+            detail="Claude-Modell nicht konfiguriert (ANTHROPIC_CLAUDE_MODEL)"
         )
 
     # Get receipt and check if PDF exists
@@ -1571,17 +1576,23 @@ async def reparse_receipt(
 
     # Call Claude Vision API
     try:
-        async with httpx.AsyncClient(timeout=60.0) as client:
+        async with httpx.AsyncClient(timeout=120.0) as client:
             response = await client.post(
                 "https://api.anthropic.com/v1/messages",
                 headers={
                     "x-api-key": settings.anthropic_claude_api_key,
                     "anthropic-version": "2023-06-01",
+                    # Bei Ablehnung serverseitig mit einem anderen Modell neu versuchen
+                    "anthropic-beta": "server-side-fallback-2026-07-01",
                     "content-type": "application/json",
                 },
                 json={
                     "model": settings.anthropic_claude_model,
-                    "max_tokens": 1024,
+                    # Aktuelle Modelle denken standardmäßig, das Denken zählt gegen max_tokens
+                    "max_tokens": 16000,
+                    # Auslesen eines Belegs: niedriger Aufwand reicht
+                    "output_config": {"effort": "low"},
+                    "fallbacks": "default",
                     "messages": [
                         {
                             "role": "user",
@@ -1626,9 +1637,26 @@ async def reparse_receipt(
             detail=f"Fehler bei Claude API Aufruf: {str(e)}"
         )
 
-    # Parse Claude response
+    # Parse Claude response: check stop_reason first, then read text blocks by type.
+    # A response can begin with thinking blocks; after a fallback block only what follows counts.
+    stop_reason = claude_response.get("stop_reason")
+    if stop_reason == "refusal":
+        category = (claude_response.get("stop_details") or {}).get("category")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Claude hat das Auslesen abgelehnt (refusal{', ' + category if category else ''})"
+        )
+    if stop_reason == "max_tokens":
+        raise HTTPException(
+            status_code=500,
+            detail="Claude-Antwort abgeschnitten (max_tokens erreicht)"
+        )
+    blocks = claude_response.get("content") or []
+    start = max((i + 1 for i, b in enumerate(blocks) if b.get("type") == "fallback"), default=0)
     try:
-        text_content = claude_response["content"][0]["text"]
+        text_content = "".join(b["text"] for b in blocks[start:] if b.get("type") == "text")
+        if not text_content:
+            raise KeyError(f"kein Textblock (stop_reason: {stop_reason})")
         # Remove markdown code blocks if present
         json_string = text_content.replace("```json\n", "").replace("```\n", "").replace("```", "").strip()
         parsed_params = json.loads(json_string)

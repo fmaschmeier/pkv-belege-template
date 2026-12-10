@@ -27,7 +27,8 @@ class Settings(BaseSettings):
 
     # Anthropic Claude API (for receipt parsing)
     anthropic_claude_api_key: str = ""
-    anthropic_claude_model: str = "claude-sonnet-4-20250514"  # Model für Vision/Parsing
+    # Modell nur aus ANTHROPIC_CLAUDE_MODEL, kein Standard im Code (Anthropic schaltet Modelle ab)
+    anthropic_claude_model: str = ""
 
     # CORS
     cors_origins: list[str] = [

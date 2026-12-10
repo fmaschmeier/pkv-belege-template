@@ -2,7 +2,9 @@
 
 Mit diesem Prompt liest die vollständige App einen Beleg aus. Die PDF geht als
 `document`-Block (Base64, `application/pdf`) zusammen mit dem Prompt an die Messages API
-von Anthropic, mit `max_tokens: 1024`; das Modell ist konfigurierbar. Die Antwort ist
+von Anthropic, mit `max_tokens: 16000` und `output_config.effort: "low"`. Das Modell kommt aus
+der Umgebungsvariablen `ANTHROPIC_CLAUDE_MODEL`. Aktuelle Modelle können vor der Antwort denken; die
+Antwort kann dann mit `thinking`-Blöcken beginnen, das JSON steht im `text`-Block. Die Antwort ist
 reines JSON und landet so in der Datenbank.
 
 Derselbe Prompt funktioniert in einem n8n-Workflow: Datei laden, Base64-kodieren, an die

@@ -30,7 +30,7 @@ eigene Auswertungen da.
 | `SUPABASE_KEY` | Publishable/Anon-Key (Rückfall, falls kein Service-Key gesetzt ist) |
 | `SUPABASE_JWT_SECRET` | zum Prüfen der Benutzer-Tokens |
 | `PDFCO_API_KEY` | [pdf.co](https://pdf.co), für Leistungsabrechnungen |
-| `ANTHROPIC_CLAUDE_API_KEY`, `ANTHROPIC_CLAUDE_MODEL` | für „Neu auslesen" von Belegen in der Web-App |
+| `ANTHROPIC_CLAUDE_API_KEY`, `ANTHROPIC_CLAUDE_MODEL` | für „Neu auslesen" von Belegen in der Web-App; Modell-ID z. B. `claude-sonnet-5-5`. Im Code steht kein Standardmodell: Anthropic schaltet ältere Modelle ab ([Übersicht](https://platform.claude.com/docs/en/about-claude/model-deprecations)), der Wechsel ist dann nur eine geänderte Variable |
 | `CORS_ORIGINS` | JSON-Liste der Web-Adressen, z. B. `["https://meine-web-app.run.app"]` |
 | `INSURED_PERSONS` | Vornamen der versicherten Personen, kommagetrennt |
 
@@ -82,7 +82,7 @@ Kundenportal im Secret Manager ablegen, mit `cloudbuild.yaml` deployen.
 ## 5. n8n
 
 Siehe [`n8n/README.md`](../n8n/README.md): drei Workflows importieren, Zugänge anlegen,
-Platzhalter ersetzen. Benötigt werden vier Google-Drive-Ordner: Genius-Scan-Eingang, Belege
+Platzhalter ersetzen, Claude-Modell als Umgebungsvariable des n8n-Servers setzen. Benötigt werden vier Google-Drive-Ordner: Genius-Scan-Eingang, Belege
 verarbeitet, Abrechnungen-Eingang, Abrechnungen verarbeitet.
 
 ## 6. Genius Scan
