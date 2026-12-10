@@ -4,6 +4,7 @@ import { Document, Page } from 'react-pdf'
 import { receiptsApi, rulesApi } from '../lib/api'
 import type { Receipt, ProviderPaymentInfo } from '../lib/api'
 import { formatDate, formatCurrency } from '../lib/utils'
+import { IbanInput, formatIban } from './IbanInput'
 import { X, Upload, FileText, ExternalLink, Loader2, Pencil, Save, XCircle, ZoomIn, ChevronLeft, ChevronRight, RefreshCw, Trash2 } from 'lucide-react'
 import PdfZoomModal from './PdfZoomModal'
 import '../lib/pdfConfig'
@@ -42,13 +43,6 @@ export default function ReceiptDetailModal({
   const fileInputRef = useRef<HTMLInputElement>(null)
   const pdfContainerRef = useRef<HTMLDivElement>(null)
   const queryClient = useQueryClient()
-
-  // Format IBAN with spaces every 4 characters
-  const formatIban = (iban: string | null | undefined): string => {
-    if (!iban) return ''
-    const cleaned = iban.replace(/\s/g, '').toUpperCase()
-    return cleaned.match(/.{1,4}/g)?.join(' ') || cleaned
-  }
 
   // Remove spaces from IBAN for storage
   const cleanIban = (iban: string): string => {
@@ -969,10 +963,9 @@ export default function ReceiptDetailModal({
                     <div className="col-span-2">
                       <span className="text-xs text-gray-500 block">IBAN</span>
                       {isEditing ? (
-                        <input
-                          type="text"
-                          value={formatIban(editValues.payment_iban)}
-                          onChange={(e) => handleIbanChange(e.target.value)}
+                        <IbanInput
+                          value={editValues.payment_iban}
+                          onChange={handleIbanChange}
                           className="w-full border rounded px-2 py-1 text-sm font-mono tracking-wider"
                           placeholder="DE00 0000 0000 0000 0000 00"
                         />

@@ -4,6 +4,7 @@ import { Document, Page } from 'react-pdf'
 import { receiptsApi } from '../lib/api'
 import type { Receipt, PaymentDefaults } from '../lib/api'
 import { formatCurrency } from '../lib/utils'
+import { IbanInput, formatIban } from './IbanInput'
 import { X, Loader2, AlertCircle, CheckCircle, Copy, Check, ChevronLeft, ChevronRight, ZoomIn } from 'lucide-react'
 import '../lib/pdfConfig'
 
@@ -148,12 +149,6 @@ export default function PaymentQRModal({ receipt, onClose, onMarkPaid }: Payment
     setTimeout(() => setCopied(false), 2000)
   }
 
-  // Format IBAN with spaces for display
-  const formatIban = (value: string) => {
-    const clean = value.replace(/\s/g, '').toUpperCase()
-    return clean.replace(/(.{4})/g, '$1 ').trim()
-  }
-
   // PDF mouse handling
   const handlePdfMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!pdfContainerRef.current) return
@@ -244,10 +239,9 @@ export default function PaymentQRModal({ receipt, onClose, onMarkPaid }: Payment
                             )}
                           </label>
                           <div className="flex gap-1">
-                            <input
-                              type="text"
-                              value={formatIban(iban)}
-                              onChange={(e) => setIban(e.target.value.replace(/\s/g, ''))}
+                            <IbanInput
+                              value={iban}
+                              onChange={setIban}
                               maxLength={42}
                               className={`flex-1 border rounded-md px-2 py-2 text-sm font-mono focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
                                 ibanError ? 'border-red-300 bg-red-50' : ''
