@@ -37,15 +37,10 @@ Platzhalter ersetzt.
    | `du@example.com` | 2 | Empfänger der Hinweis- und Brief-Mails |
    | `ID-DES-WORKFLOWS-ABRECHNUNG-VERARBEITEN` | 1 | im Knoten „Call …" Workflow 2 auswählen |
 
-4. Claude-Modell für Workflow 3 im n8n-Server setzen, nicht im Workflow: Umgebungsvariable
-   `ANTHROPIC_CLAUDE_MODEL`, z. B. `claude-sonnet-5-5`, dazu `N8N_BLOCK_ENV_ACCESS_IN_NODE=false`.
-   Seit n8n 2.0 sperrt n8n den Zugriff auf Umgebungsvariablen im Code-Knoten standardmäßig
-   ([n8n-Doku](https://docs.n8n.io/hosting/configuration/environment-variables/security/)). Die
-   Freigabe gilt für die ganze Instanz: Wer dort Workflows bearbeiten darf, kann jede
-   Umgebungsvariable des Servers lesen. Geheimnisse gehören deshalb in Credentials. Fehlt das
-   Modell, bricht Workflow 3 mit einer Meldung ab. Anthropic schaltet ältere Modelle ab
+4. Das Claude-Modell von Workflow 3 steht oben im Code-Knoten „prepare file and metadata for
+   Anthropic" (`const model = …`). Anthropic schaltet ältere Modelle ab
    ([Übersicht](https://platform.claude.com/docs/en/about-claude/model-deprecations)); der Wechsel
-   ist dann nur eine geänderte Variable.
+   ist dann diese eine Zeile.
 
 Der Gmail-Trigger in Workflow 1 filtert auf Absender und Betreff der Universa-Benachrichtigung
 („uniVersa Kundenportal - Sie haben eine neue Nachricht"). Für andere Versicherer diese beiden

@@ -82,7 +82,7 @@ Kundenportal im Secret Manager ablegen, mit `cloudbuild.yaml` deployen.
 ## 5. n8n
 
 Siehe [`n8n/README.md`](../n8n/README.md): drei Workflows importieren, Zugänge anlegen,
-Platzhalter ersetzen, Claude-Modell als Umgebungsvariable des n8n-Servers setzen. Benötigt werden vier Google-Drive-Ordner: Genius-Scan-Eingang, Belege
+Platzhalter ersetzen. Benötigt werden vier Google-Drive-Ordner: Genius-Scan-Eingang, Belege
 verarbeitet, Abrechnungen-Eingang, Abrechnungen verarbeitet.
 
 ## 6. Genius Scan
